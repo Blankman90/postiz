@@ -416,6 +416,10 @@ export class LinkedinPageProvider
 
     const analytics = [...elements2, ...elements, ...elements3].reduce(
       (all, current) => {
+        if (!current?.timeRange?.start) {
+          return all;
+        }
+
         if (
           typeof current?.totalPageStatistics?.views?.allPageViews
             ?.pageViews !== 'undefined'
@@ -482,7 +486,7 @@ export class LinkedinPageProvider
       data: analytics[
         key as 'Page Views' | 'Organic Followers' | 'Paid Followers'
       ],
-      percentageChange: 5,
+      percentageChange: 0,
       // every count is per day (followers are the day's gains), engagement
       // is the day's (clicks + likes + comments + shares) / impressions
       ...(key === 'Engagement'
@@ -537,8 +541,11 @@ export class LinkedinPageProvider
     // Process share statistics into time series data
     const analytics = (shareElements || []).reduce(
       (all, current) => {
-        if (typeof current?.totalShareStatistics !== 'undefined') {
-          const dateStr = dayjs(current.timeRange?.start).format('YYYY-MM-DD');
+        if (
+          typeof current?.totalShareStatistics !== 'undefined' &&
+          current?.timeRange?.start
+        ) {
+          const dateStr = dayjs(current.timeRange.start).format('YYYY-MM-DD');
 
           all['Impressions'].push({
             total: current.totalShareStatistics.impressionCount || 0,
